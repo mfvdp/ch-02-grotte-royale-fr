@@ -72,6 +72,9 @@ game.onUpdate(function () {
     if (controller.A.isPressed()) {
         lancerTirs()
     }
+    if (butinAPoser) {
+        poserCleBoss()
+    }
     if (nuages.length > 0) {
         avancerNuages()
     }

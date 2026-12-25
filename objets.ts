@@ -21,6 +21,38 @@ if (sorte == 1) {
     tiles.placeOnTile(spriteObjet, tiles.getTileLocation(colonne, ligne))
 }
 
+// Pose la clé que le boss vaincu laisse tomber. Le boss est grand et se retrouve parfois à moitié dans le mur après un
+// choc. Là, personne ne pourrait atteindre la clé et la partie serait bloquée. La clé glisse donc vers la case de sol
+// libre la plus proche.
+function poserCleBoss () {
+    butinAPoser = false
+    let k = sprites.create(IMAGE_CLE, SORTE_CLE)
+    // Pas SpriteFlag.Ghost ! Ghost contient GhostThroughSprites, donc la clé n'aurait plus aucun contact et on ne
+    // pourrait pas la ramasser. Tous les autres objets utilisent aussi GhostThroughWalls (voir placerObjet).
+    k.setFlag(SpriteFlag.GhostThroughWalls, true)
+    k.setPosition(butinX, butinY)
+    let colonne = Math.idiv(butinX, 16)
+    let ligne = Math.idiv(butinY, 16)
+    if (estSol(colonne, ligne)) {
+        return
+    }
+    let meilleurX = centreSalleX[0]
+    let meilleurY = centreSalleY[0]
+    let meilleureDistance = GRILLE_L + GRILLE_H
+    let d = 0
+    for (let zy = 0; zy < GRILLE_H; zy++) {
+        for (let zx = 0; zx < GRILLE_L; zx++) {
+            d = valeurAbsolue(zx - colonne) + valeurAbsolue(zy - ligne)
+            if (grille[zy * GRILLE_L + zx] == 1 && d < meilleureDistance) {
+                meilleurX = zx
+                meilleurY = zy
+                meilleureDistance = d
+            }
+        }
+    }
+    tiles.placeOnTile(k, tiles.getTileLocation(meilleurX, meilleurY))
+}
+
 function placerDecor () {
     let x5: number;
 let y5: number;

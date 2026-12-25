@@ -86,6 +86,11 @@ namespace Epilogue {
         // Arrêter le jeu et faire de la place. moveSprite(0, 0) fige le héros. Sinon, il pourrait encore courir sur
         // l'escalier sans qu'on le voie pendant la fin et construire un nouveau niveau.
         partieEnCours = false
+        // Si la pause est ouverte en ce moment, attendre d'abord : sinon la toile ferait partie de l'écran de pause et
+        // disparaîtrait avec lui.
+        while (Catalogue.menuOuvert) {
+            pause(20)
+        }
         Son.arreterMusique()
         // La musique de victoire porte la fin jusqu'à la carte de fin. En ré majeur, l'histoire racontée en ré mineur
         // trouve sa résolution.
@@ -95,15 +100,18 @@ namespace Epilogue {
             spriteObscurite.destroy()
             spriteObscurite = null
         }
-        // Lâcher aussi la référence à l'image : le sprite a disparu, mais imageObscurite garderait sinon l'image de
-        // l'obscurité en mémoire.
+        // L'image de l'obscurité a exactement la taille de la toile. Elle sert une deuxième fois : à la fin d'un long
+        // voyage, il ne faut donc pas trouver un nouveau grand morceau de mémoire libre.
+        toileEcran = imageObscurite
         imageObscurite = null
         viderNiveau()
         aAppuye = false
         sautDemande = false
         finBlocageMs = game.runtime() + 1000
         // La scène : un sprite d'affichage au-dessus de tout.
-        toileEcran = image.create(160, 120)
+        if (toileEcran == null) {
+            toileEcran = image.create(160, 120)
+        }
         let spriteToile = sprites.create(toileEcran, SORTE_AFFICHAGE)
         spriteToile.setFlag(SpriteFlag.Ghost, true)
         spriteToile.setFlag(SpriteFlag.RelativeToCamera, true)
@@ -299,8 +307,12 @@ namespace Epilogue {
             Cinema.dessinerCadre(0, 0, 8 + f * 17)
             pause(70)
         }
-        // Ranger, enregistrer le meilleur score, montrer l'écran de victoire.
+        // Ranger, enregistrer le meilleur score, montrer l'écran de victoire. Ici aussi, attendre que la pause soit
+        // fermée : sinon elle fermerait l'écran de victoire à sa place.
         Son.arreterMusique()
+        while (Catalogue.menuOuvert) {
+            pause(20)
+        }
         spriteToile.destroy()
         toileEcran = null
         info.saveHighScore()

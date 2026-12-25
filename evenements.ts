@@ -11,13 +11,13 @@ sprites.onOverlap(SpriteKind.Player, SORTE_COEUR, function (joueur, chose) {
 })
 sprites.onOverlap(SpriteKind.Projectile, SpriteKind.Enemy, function (boule, spriteEnnemi) {
     let parDerriere: any;
-let spriteCle: Sprite;
 ennemiTouche = trouverEnnemi(spriteEnnemi)
     // Pas d'effet de feu sur le projectile : chaque effet fabrique une source de particules avec 750 ms de durée de vie
     // et deux copies d'image. Avec le tir rapide triple, cela ferait 15 par seconde. Le coup se voit assez bien sur
     // l'ennemi (gerbe et disparition).
     boule.destroy()
-    if (ennemiTouche == null) {
+    // Si la partie est déjà finie, les tirs ne comptent plus.
+    if (ennemiTouche == null || !(partieEnCours)) {
         return
     }
     if (ennemiTouche.sorte == 4) {
@@ -60,12 +60,11 @@ ennemiX = spriteEnnemi.x
                 Epilogue.jouer()
                 return
             }
-            spriteCle = sprites.create(IMAGE_CLE, SORTE_CLE)
-            // Pas SpriteFlag.Ghost ! Ghost contient GhostThroughSprites, donc la clé n'aurait plus aucun contact et on
-            // ne pourrait pas la ramasser. Tous les autres objets utilisent aussi GhostThroughWalls (voir
-            // placerObjet dans objets.ts).
-            spriteCle.setFlag(SpriteFlag.GhostThroughWalls, true)
-            spriteCle.setPosition(ennemiX, ennemiY)
+            // poserCleBoss (objets.ts) pose la clé à l'image suivante. Ici, ce serait trop tôt : si la pause s'ouvrait
+            // juste maintenant, la clé ferait partie de l'écran de pause et disparaîtrait avec lui.
+            butinX = ennemiX
+            butinY = ennemiY
+            butinAPoser = true
         } else {
             info.changeScoreBy(10)
             Son.jouerEnnemiDisparait()
@@ -174,6 +173,10 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Enemy, function (joueur, spriteE
 })
 
 info.onLifeZero(function () {
+    // Si la scène de fin a déjà commencé, la partie est gagnée, et elle le reste.
+    if (!(partieEnCours)) {
+        return
+    }
     // D'abord arrêter, puis montrer le texte : adieux bloque, et sans ce drapeau l'intelligence des ennemis et les tirs
     // continuent pendant le dialogue.
     partieEnCours = false

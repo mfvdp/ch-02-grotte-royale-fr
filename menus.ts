@@ -42,6 +42,12 @@ namespace Catalogue {
         while (controller.A.isPressed() || controller.B.isPressed() || controller.menu.isPressed()) pause(20)
         r.destroy()
         game.popScene()
+        // Si on ouvre la pause avec la carte à l'écran, on y relâche B. Le jeu ne le remarque pas, donc la carte
+        // se referme ici.
+        if (spriteCarte != null) {
+            spriteCarte.destroy()
+            spriteCarte = null
+        }
         menuOuvert = false
     }
     export function installerMenus(): void {

@@ -6,6 +6,10 @@
 let niveauActuel = 1
 let nombreCles = 0
 let bossEstActif = false
+// Le boss vaincu laisse tomber sa clé : reste-t-il une clé à poser, et où était le boss en dernier ?
+let butinAPoser = false
+let butinX = 0
+let butinY = 0
 let partieEnCours = true
 // Verrou pour la bulle de parole avec l'indice à l'escalier : le gestionnaire de tuile se déclenche à chaque image tant
 // que le héros s'y tient.

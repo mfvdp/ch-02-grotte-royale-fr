@@ -35,7 +35,9 @@ function choisirImageHeros() {
 }
 
 function etreTouche (quantite: number) {
-    if (game.runtime() < finProtectionMs) {
+    // Pendant la scène de fin, le héros est peut-être encore sur des piques. Il ne doit plus rien lui arriver, sinon il
+    // perdrait après la victoire.
+    if (!(partieEnCours) || game.runtime() < finProtectionMs) {
         return
     }
     finProtectionMs = game.runtime() + PROTECTION_MS
